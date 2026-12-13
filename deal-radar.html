@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>Deal Radar PE · 全球 AI 行业</title>
-<meta name="claude:search" content="面向美元私募股权基金的并购寻源平台演示，覆盖全球 AI 行业 13 个一级领域和 9 个地区：预测哪些公司会在未来 12 个月内进入交易流程，按时机、吸引力、回报和基金规模给出推荐，生成投委会前筛选备忘录（pre-IC memo），并给出 LBO 回报测算与股权投资回报情景。左侧五个入口：概览、标的筛选（公司列表 / 交易信号）、交易管道、模型验证（历史案例 / 回测 / 方法论）、真实数据（真实公司 / GitHub 开发活跃度）。除真实数据外均为合成演示数据；真实数据收录 46 家 AI 公司的公开融资与收购信息（附来源）和 48 个公开仓库的提交数据，不打分、不做预测。浅色仪表盘风格。"/>
+<meta name="claude:search" content="面向美元私募股权基金的并购寻源平台演示，覆盖全球 AI 行业 13 个一级领域和 9 个地区：预测哪些公司会在未来 12 个月内进入交易流程，按时机、吸引力、回报和基金规模给出推荐，生成投委会前筛选备忘录（pre-IC memo），并给出 LBO 回报测算与股权投资回报情景。左侧五个入口：概览、标的筛选（公司列表 / 交易信号）、交易管道、模型验证（历史案例 / 回测 / 方法论）四个标为虚拟，是合成演示数据；真实数据（公开融资与并购 / GitHub 开发活跃度）收录 46 家 AI 公司的公开融资与收购信息（附来源）和 48 个公开仓库的提交数据，不打分、不做预测。浅色仪表盘风格。"/>
 <style>
 :root{
   color-scheme:light;
@@ -344,7 +344,7 @@ details.subd summary{cursor:pointer;font-size:12px;color:var(--muted)}
 .access.ok{background:rgba(74,222,128,.08);border-color:rgba(74,222,128,.35)}
 .access b{color:var(--ink)}
 .pill.plat{border-color:rgba(250,204,21,.5);color:#a16207}
-/* 真实公司页 */
+/* 真实数据 · 公开融资与并购 */
 .pill.real{border-color:rgba(56,189,248,.5);color:#0e7490}
 .realnote{margin:10px 0 14px;padding:9px 12px;border-radius:7px;font-size:12.5px;line-height:1.55;background:rgba(56,189,248,.06);border:1px solid rgba(56,189,248,.28);color:var(--muted)}
 .realnote b{color:var(--ink)}
@@ -408,13 +408,13 @@ h1 .en{font-weight:400;font-size:13px;color:var(--faint);margin-left:8px}
   <aside class="side">
     <div class="brand"><span class="dot"></span>Deal Radar PE</div>
     <div class="tag">全球 AI 行业 · 并购寻源</div>
-    <span class="demo" title="雷达、触发事件、管道、案例、回测里的公司、人物、机构与数据均为合成，用于演示方法论；“真实数据”页单独收录公开信息并附来源">合成数据 · 演示环境</span>
+    <span class="demo" title="雷达、触发事件、管道、案例、回测里的公司、人物、机构与数据均为合成，用于演示方法论；“真实数据”入口单独收录公开信息并附来源">合成数据 · 演示环境</span>
     <button class="cmdk" id="cmdkbtn"><span>搜索公司或命令</span><kbd>⌘K</kbd></button>
     <div class="nav" id="nav">
-      <button data-v="overview" class="on"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>概览</button>
-      <button data-v="companies"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/></svg>标的筛选</button>
-      <button data-v="pipeline"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12l-4.5 5.5V13l-3 1.2V8.5z"/></svg>交易管道</button>
-      <button data-v="case"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2v12h12"/><path d="M4.5 10.5l3-3.5 2.5 2 3.5-4.5"/></svg>模型验证</button>
+      <button data-v="overview" class="on"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>概览（虚拟）</button>
+      <button data-v="companies"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><circle cx="8" cy="8" r="3"/><path d="M8 1v3M8 12v3M1 8h3M12 8h3"/></svg>标的筛选（虚拟）</button>
+      <button data-v="pipeline"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h12l-4.5 5.5V13l-3 1.2V8.5z"/></svg>交易管道（虚拟）</button>
+      <button data-v="case"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 2v12h12"/><path d="M4.5 10.5l3-3.5 2.5 2 3.5-4.5"/></svg>模型验证（虚拟）</button>
       <button data-v="real"><svg class="ni" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M2 8h12M8 2c2 2 2.6 4 2.6 6S10 12 8 14M8 2C6 4 5.4 6 5.4 8S6 12 8 14"/></svg>真实数据</button>
     </div>
     <div class="navh obsh">系统指标（实测）</div>
@@ -1716,7 +1716,7 @@ function rlFiltered(){
   return L.slice().sort((a,b)=>{const x=key(a),y=key(b);return x<y?-1:x>y?1:0;});
 }
 function rlHead(){
-  return headHtml('真实公司 Real companies',`${RL.cos.length} 家全球 AI 公司 · 只收录公开、可核实的信息，每条附来源 · 截至 ${RL.asOf}`,`
+  return headHtml('公开融资与并购 Funding & M&A',`${RL.cos.length} 家全球 AI 公司 · 只收录公开、可核实的信息，每条附来源 · 截至 ${RL.asOf}`,`
     <input class="ctrl" id="rlq" placeholder="搜索公司 / 细分 / 投资方" value="${esc(rlQ)}" style="width:190px"/>
     <select class="ctrl" id="rlsec"><option value="All">全部 AI 领域</option>${DR.LAYERS.map(L=>`<optgroup label="${esc(L.name)}">${L.sectors.map(s=>`<option value="${esc(s)}" ${s===rlSec?'selected':''}>${esc(SZ[s])}</option>`).join('')}</optgroup>`).join('')}</select>
     <select class="ctrl" id="rlreg"><option value="All">全部地区</option>${DR.REGIONS.map(r=>`<option value="${esc(r)}" ${r===rlReg?'selected':''}>${esc(RZ[r])}</option>`).join('')}</select>
@@ -1862,10 +1862,10 @@ function ghBody(){
     <div class="kpi"><div class="k">收录仓库</div><div class="v">${GHD.repos.length}</div><div class="d n">核心开源产品 ${core.length} · SDK / 模型发布 ${GHD.repos.length-core.length}</div></div>
     <div class="kpi"><div class="k">核心仓库 · 活跃贡献者同比</div><div class="v" style="color:var(--good)">${up}<span style="font-size:14px;color:var(--muted);font-weight:400"> 增 / ${down} 降</span></div><div class="d n">增减 20% 以上；近 3 个完整月 vs 去年同期</div></div>
     <div class="kpi"><div class="k">超过 180 天没有提交</div><div class="v">${stale}</div><div class="d n">截至 ${GHD.asOf}</div></div>
-    <div class="kpi"><div class="k">可叠加真实融资事件</div><div class="v">${GHD.repos.filter(r=>r.rid).length}</div><div class="d n">与"真实公司"页重合的公司</div></div></div>`;
+    <div class="kpi"><div class="k">可叠加真实融资事件</div><div class="v">${GHD.repos.filter(r=>r.rid).length}</div><div class="d n">与"公开融资与并购"切换重合的公司</div></div></div>`;
   if(!L.length)return kpis+`<div class="empty">没有符合筛选条件的仓库</div>`;
   const rows=L.map(([r,I])=>`<tr data-gh="${esc(r.repo)}" style="cursor:pointer">
-      <td><div style="font-weight:600">${esc(r.co)}${r.rid?' <span class="pill real" style="font-size:10.5px" title="真实公司页里有这家公司的融资信息">有融资信息</span>':''}</div><div style="color:var(--faint);font-size:11.5px">${esc(r.repo)}</div></td>
+      <td><div style="font-weight:600">${esc(r.co)}${r.rid?' <span class="pill real" style="font-size:10.5px" title="公开融资与并购里有这家公司的融资信息">有融资信息</span>':''}</div><div style="color:var(--faint);font-size:11.5px">${esc(r.repo)}</div></td>
       <td>${esc(SZ[r.s])}<div style="color:var(--faint);font-size:11.5px">${r.core?'核心开源产品':'SDK / 模型发布'}</div></td>
       <td style="font-variant-numeric:tabular-nums">${I.cur.toFixed(1)}</td>
       <td>${ghPct(I.qoq)}</td><td>${ghPct(I.yoy)}</td>
@@ -1919,9 +1919,9 @@ function openGhDrawer(repo){
      <div style="color:var(--faint);font-size:11.5px;margin-top:8px">读图提醒：曲线突然断崖或跳升，常见原因是仓库拆分、合并或迁移（例如把集成代码挪到独立仓库），不一定是开发者真的离开或涌入。只统计这一个仓库，公司其他仓库的活动不在内。</div>
    </div>
    <div class="sec"><h3>同期的融资与资本事件</h3>${F.length?`<div class="rltl">${F.map((f,k)=>`<div class="rlev" style="grid-template-columns:118px 1fr"><div class="d" style="white-space:nowrap">${k+1} · ${esc(f.d)}</div><div>${esc(f.t)} ${f.sec?'<span class="pill warn" style="font-size:10px">二手</span>':''} ${f.src?`<a href="${esc(f.src)}" target="_blank" rel="noopener" class="sref">[来源]</a>`:''}</div></div>`).join('')}</div>
-     <div style="color:var(--faint);font-size:11.5px;margin-top:8px">两条线并列展示，不代表因果。融资信息来自"真实公司"页。</div>
+     <div style="color:var(--faint);font-size:11.5px;margin-top:8px">两条线并列展示，不代表因果。融资信息来自"公开融资与并购"切换。</div>
      <button class="btn ghost sm" id="ghtoreal" style="margin-top:10px">查看这家公司的全部融资信息</button>`
-     :'<div style="color:var(--faint)">这家公司还没有收录进"真实公司"页，暂无经过核实的融资事件。</div>'}</div>`;
+     :'<div style="color:var(--faint)">这家公司还没有收录进"公开融资与并购"，暂无经过核实的融资事件。</div>'}</div>`;
   el('scrim').classList.add('on');el('drawer').classList.add('on');el('drawer').scrollTop=0;
   const bt=el('ghtoreal');if(bt)bt.onclick=()=>{goView('real');openRealDrawer(r.rid);};
 }
@@ -1942,11 +1942,11 @@ const VIEWS={
 // 所以所有跳转（链接、按钮、⌘K）只需 goView(原视图 id)，就会打开对应入口并选中对应的页内切换。
 // 第一个子视图是该入口的默认切换；时光机仍由各视图自己的 tm 决定。
 const NAV_GROUPS=[
-  {label:'概览',views:[['overview','概览']]},
-  {label:'标的筛选',views:[['companies','公司列表'],['events','交易信号']]},
-  {label:'交易管道',views:[['pipeline','交易管道']]},
-  {label:'模型验证',views:[['case','历史案例'],['backtest','回测'],['method','方法论']]},
-  {label:'真实数据',views:[['real','真实公司'],['gh','GitHub 开发活跃度']]},
+  {label:'概览（虚拟）',views:[['overview','概览']]},
+  {label:'标的筛选（虚拟）',views:[['companies','公司列表'],['events','交易信号']]},
+  {label:'交易管道（虚拟）',views:[['pipeline','交易管道']]},
+  {label:'模型验证（虚拟）',views:[['case','历史案例'],['backtest','回测'],['method','方法论']]},
+  {label:'真实数据',views:[['real','公开融资与并购'],['gh','GitHub 开发活跃度']]},
 ];
 const groupOf=v=>NAV_GROUPS.find(g=>g.views.some(([id])=>id===v));
 function subTabs(){const g=groupOf(view);if(!g||g.views.length<2)return '';
@@ -2421,7 +2421,7 @@ t=12 … t=47   截断 ✓  扰动 ✓
      <p>年度模型：EBITDA 按收入增速和利润率改善（3 年内线性爬坡）滚动；FCF = EBITDA × 现金转换率 − 利息，全部用于还债。价值桥精确分解为 <code>EBITDA 增长 × 入场倍数</code> + <code>倍数变化 × 退出 EBITDA</code> + <code>去杠杆</code>。默认假设全部取自游标时点可见的数据：入场与退出倍数 = 行业当期 EV/EBITDA，杠杆随杠杆承受力因子在 3–6× 之间，利润率改善 = 与行业中位数差距的一半（上限 5 个百分点）。这是筛选工具，不替代完整模型。</p></div>
    <div class="mcard"><h3>5.5 · 股权投资回报情景（少数股权）</h3>
      <p>AI 公司估值倍数高、利润率低，杠杆收购测算不一定是合适的框架。所以合成公司的详情里，在 LBO 旁边另算一组少数股权情景：入场买入 ${pct(E.EQ_DEMO.stake,0)} 股权，不加杠杆、不控股；入场倍数和收入增速与 LBO 相同，没有利润率改善计划；持有 ${E.EQ_DEMO.years} 年，经营现金流留在公司；退出倍数 = 入场倍数 × ${E.EQ_DEMO.scen.down.multX} / ${E.EQ_DEMO.scen.base.multX} / ${E.EQ_DEMO.scen.up.multX}，累计稀释 ${pct(E.EQ_DEMO.scen.down.dilution,0)} / ${pct(E.EQ_DEMO.scen.base.dilution,0)} / ${pct(E.EQ_DEMO.scen.up.dilution,0)}（下行 / 基准 / 上行），下行按上市后减持、折价 ${pct(E.EQ_DEMO.scen.down.discount,0)} 退出。以上都是<b>演示假设</b>，集中写在 <code>model.js</code> 的 <code>EQ_DEMO</code> 里。</p>
-     <p>并排对比时用一个中间情景拆分差别：同一 LBO 去掉全部新增债务（仍控股）。LBO 减中间情景 = 杠杆的影响；中间情景减股权情景 = 控股与条款（利润率改善、稀释、费用）的影响；公司原有债务在股权情景里保留、在 LBO 里再融资，这部分单独列出。股权情景不进入推荐门槛，不改变任何推荐分类；真实公司页和 GitHub 开发活跃度页不计算回报。</p></div>
+     <p>并排对比时用一个中间情景拆分差别：同一 LBO 去掉全部新增债务（仍控股）。LBO 减中间情景 = 杠杆的影响；中间情景减股权情景 = 控股与条款（利润率改善、稀释、费用）的影响；公司原有债务在股权情景里保留、在 LBO 里再融资，这部分单独列出。股权情景不进入推荐门槛，不改变任何推荐分类；"真实数据"入口不计算回报。</p></div>
    <div class="mcard"><h3>6 · 回测协议</h3>
      <p>Walk-forward：时点 ${E.T_MIN}–${NOW-H} 逐期打分。报告 AUC 与单因子基线、Precision@10%（Wilson 区间）、<b>抢先捕获率</b>（上市场前 ${H} 个月内曾进入前 10%，分独家 / 拍卖）、提前期、校准曲线与 Brier 技能分、因子 IC、消融、按股东类型和覆盖度的分组检验、漏报与误报明细、多种子稳健性。</p>
      <p class="faint">已知偏差：相邻时点预测窗口重叠，标准误偏小；"至今未上市场"存在右删失；校准斜率的收缩强度是在多种子回测上选的。</p></div>
