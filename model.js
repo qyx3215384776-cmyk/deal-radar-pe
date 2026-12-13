@@ -299,7 +299,7 @@ function createEngine(data,graph){
     const r=x.r,pc=v=>Math.round(v*100)+'%';
     if(x.rec==='Done')return `${r.doneAgo} 个月前已完成交易（${r.deal.process==='auction'?'拍卖':'独家'}，买方 ${r.deal.buyer}${r.deal.mult?`，${r.deal.mult}× EBITDA`:''}）`;
     if(x.rec==='Auction')return `${r.auctionAgo} 个月前已聘请 ${r.banker.bank} 启动出售 —— 已进入拍卖，不再是独家机会`;
-    const liftTxt=x.lift!=null?`上市场概率为基准 ${x.lift.toFixed(1)} 倍`:`排名前 ${Math.round(x.topFrac*100)}%`;
+    const liftTxt=x.lift!=null?`进入交易流程的概率为基准的 ${x.lift.toFixed(1)} 倍`:`排名前 ${Math.round(x.topFrac*100)}%`;
     const irrTxt=`基准 IRR ${x.lbo.irr>-1?pc(x.lbo.irr):'为负'}`;
     switch(x.rec){
       case 'Act now':return `${liftTxt}，吸引力 ${Math.round(r.attr)}，${irrTxt}，股权 $${Math.round(x.lbo.Eq0)}M 在基金区间内`;
@@ -456,7 +456,7 @@ function createEngine(data,graph){
     const path=x.path!==undefined?x.path:introPath(c);
     // 为什么是现在
     const whyNow=[];
-    if(x.p!=null)whyNow.push(`未来 12 个月上市场概率 ${pc(x.p)}，是同期基准的 ${x.lift.toFixed(1)} 倍`);
+    if(x.p!=null)whyNow.push(`未来 12 个月进入交易流程的概率 ${pc(x.p)}，是同期基准的 ${x.lift.toFixed(1)} 倍`);
     else if(x.topFrac!=null)whyNow.push(`时机排名前 ${Math.round(x.topFrac*100)}%（校准样本不足，按排名）`);
     {const seen=new Set();ev.filter(e=>e.lead&&!seen.has(e.icon)&&seen.add(e.icon)).slice(0,3).forEach(e=>whyNow.push(`${e.label}（${e.ago?e.ago+' 个月前':'本月'}）`));}
     if(r.state==='live')whyNow.push(`同类公司（${({founder:'家族企业',sponsor:'PE 持有',division:'集团分拆',public:'上市公司'})[c.own]}、${r.ebitda<15?'EBITDA < $15M':'EBITDA ≥ $15M'}）历史上约 ${pc(pr.propChance)} 以独家方式成交${path?`；我们有${path.level}引荐路径`:'；目前没有引荐路径'}`);
@@ -477,7 +477,7 @@ function createEngine(data,graph){
     // 价格
     const entry=d.entry,priceVerdict=mx==null?'在任何合理价格下都难以达到回报门槛':entry<=mx?`合理：默认入场 ${entry.toFixed(2)}× 低于最高可接受的 ${mx.toFixed(1)}×`:`偏贵：需要低于 ${mx.toFixed(1)}× 才能达到 ${pc(FUND.hurdle)} 门槛（默认 ${entry.toFixed(2)}×）`;
     const propL=lbo({...d,entry:d.propEntry});
-    const price={sectorMult:r.sectorMult,rich:r.rich,fairA:pr.fairA,fairP:pr.fairP,entry,ev:base.EV0,maxEntry:mx,verdict:priceVerdict,model:pr.ok?`基于游标之前 ${pr.n} 笔成交回归`:'历史成交不足，用行业倍数近似',expectProp:d.expectProp,propEntry:d.propEntry,propIrr:propL.irr,propEq:propL.Eq0};
+    const price={sectorMult:r.sectorMult,rich:r.rich,fairA:pr.fairA,fairP:pr.fairP,entry,ev:base.EV0,maxEntry:mx,verdict:priceVerdict,model:pr.ok?`基于该时点之前 ${pr.n} 笔成交回归`:'历史成交不足，用行业倍数近似',expectProp:d.expectProp,propEntry:d.propEntry,propIrr:propL.irr,propEq:propL.Eq0};
     const access=r.state!=='live'?null:{propChance:pr.propChance,path,viable:pr.propChance>=PROP_MIN&&!!path,
       text:pr.propChance>=PROP_MIN&&path?`有独家机会：同类公司约 ${pc(pr.propChance)} 独家成交，且有${path.level}引荐路径（经 ${path.nodes[1].label}）。独家价约 ${d.propEntry.toFixed(2)}×，IRR ${pc(propL.irr)}`
         :pr.propChance>=PROP_MIN?`同类公司约 ${pc(pr.propChance)} 独家成交，但我们还没有引荐路径 —— 先找到接触渠道`
@@ -514,7 +514,7 @@ function createEngine(data,graph){
       case 'Prop':return `${liftTxt}，吸引力 ${Math.round(r.attr)}；按拍卖价 ${irrTxt}，但若独家成交（${''}约 ${lboDefaults(r).propEntry.toFixed(2)}×）IRR ${pc(x.lboProp.irr)} 过门槛 —— 关键是坐上独家谈判桌`;
       case 'Size':nx.push(base.Eq0>FUND.checkMax?'评估 LP 联合投资（co-invest）或与合作基金组团':'低于单笔下限：作为现有被投企业的补强并购标的推荐给投后团队');break;
       case 'Nurture':nx.push(via?`通过 ${via} 建立关系，合伙人每季度触达 ${ceo}`:`合伙人每季度触达 ${ceo}，先建立关系`);nx.push('订阅触发事件提醒：新任 CFO、审计升级、债务到期');break;
-      case 'Watch':nx.push('持续跟踪先行事件，上市场概率达到基准 2 倍时升级为 Act now');break;
+      case 'Watch':nx.push('持续跟踪先行事件，进入交易流程的概率达到基准 2 倍时升级为 Act now');break;
       case 'Auction':nx.push(mx?`如参与竞标，价格纪律：EV/EBITDA 不超过 ${mx.toFixed(1)}×（基准 IRR ${pc(FUND.hurdle)}）`:'回报不达标，不建议参与竞标');break;
       case 'Done':nx.push('已交易：加入可比交易库，用于校准合理倍数');break;
       default:nx.push('暂不投入团队时间');
