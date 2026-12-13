@@ -50,7 +50,7 @@ function weightSource(t){
 
 // ---------- 小组件 ----------
 const REC={'Act now':'#059669','Prop':'#047857','Watch':'#d97706','Nurture':'#0284c7','Price':'#dc2626','Size':'#7c3aed','Pass':'#6b7280','Auction':'#ea580c','Done':'#2563eb'};
-const REC_ZH={'Act now':'Act now','Prop':'时机好 · 独家才划算','Watch':'Watch','Nurture':'建立关系','Price':'时机好 · 价格不合适','Size':'时机好 · 规模不匹配','Pass':'Pass','Auction':'拍卖中','Done':'已交易'};
+const REC_ZH={'Act now':'Act now','Prop':'时机合适，仅独家成交可达标','Watch':'Watch','Nurture':'建立关系','Price':'时机好 · 价格不合适','Size':'时机好 · 规模不匹配','Pass':'Pass','Auction':'拍卖中','Done':'已交易'};
 const REC_ORDER={'Act now':0,'Prop':1,'Watch':2,'Nurture':3,'Price':4,'Size':5,'Pass':6,'Auction':7,'Done':8};
 const recLabel=r=>REC_ZH[r]||r;
 const recTag=r=>`<span class="tag2" style="background:${REC[r]}22;color:${REC[r]}">${recLabel(r)}</span>`;
@@ -122,7 +122,7 @@ function fitScore(x){
 }
 
 // ---------- 真实公司（公开信息，附来源；与合成数据完全分开） ----------
-// 这里只展示可核实的事实和规则计算的指标，不跑任何模型：没有上市场概率、IRR 或风险判断。
+// 这里只展示可核实的事实和规则计算的指标，不跑任何模型：没有进入交易流程的概率、IRR 或风险判断。
 const RL=(typeof REAL!=='undefined'&&REAL)?REAL:{asOf:'',cos:[]};
 let rlSec='All', rlReg='All', rlSt='All', rlSort='date', rlQ='';
 const RL_ST={private:'未上市',public:'已上市',acquired:'已被收购',pending:'被收购（已签约/宣布，交割未核实）',ipo_filed:'已递交上市申请'};
@@ -156,7 +156,7 @@ function rlHead(){
     <select class="ctrl" id="rlreg"><option value="All">全部地区</option>${DR.REGIONS.map(r=>`<option value="${esc(r)}" ${r===rlReg?'selected':''}>${esc(RZ[r])}</option>`).join('')}</select>
     <select class="ctrl" id="rlst"><option value="All">全部状态</option>${Object.keys(RL_STS).map(k=>`<option value="${k}" ${k===rlSt?'selected':''}>${RL_STS[k]}</option>`).join('')}</select>
     <select class="ctrl" id="rlsort">${[['date','排序：最近事件优先'],['amt','排序：金额'],['val','排序：估值'],['name','排序：名称']].map(([v,l])=>`<option value="${v}" ${rlSort===v?'selected':''}>${l}</option>`).join('')}</select>`)+
-  `<div class="realnote"><b>真实 · 附来源</b>：本页公司和数字都来自公开报道或公司公告，查不到的写"未公开"，不做估算。本页<b>不</b>计算上市场概率、IRR 或风险判断——这些模型只在合成数据上训练和回测过，没有在真实公司上验证。标注"二手"的事件来自 Sacra、DefiLlama 等汇总站，未直接核对一手报道。</div>`;
+  `<div class="realnote"><b>真实 · 附来源</b>：本页公司和数字都来自公开报道或公司公告，查不到的写"未公开"，不做估算。本页<b>不</b>计算进入交易流程的概率、IRR 或风险判断——这些模型只在合成数据上训练和回测过，没有在真实公司上验证。标注"二手"的事件来自 Sacra、DefiLlama 等汇总站，未直接核对一手报道。</div>`;
 }
 function rlWireHead(){
   const re=()=>renderBody();
@@ -207,7 +207,7 @@ function openRealDrawer(id){
    <div class="dx" data-close>✕</div>
    <div class="dtitle">${esc(c.name)}</div>
    <div class="meta" style="margin:8px 0 4px"><span class="pill real">真实 · 附来源</span><span class="pill">${esc(SZ[c.s])} · ${esc(c.sub)}</span><span class="pill">${esc(RZ[c.r])}</span><span class="pill ${RL_STC[c.st]}">${RL_STS[c.st]}</span></div>
-   <div class="realnote" style="margin-top:10px">截至 ${RL.asOf}。以下只列公开信息，方括号是来源编号；查不到的字段写"未公开"。本页不给出上市场概率、IRR 或风险判断。</div>
+   <div class="realnote" style="margin-top:10px">截至 ${RL.asOf}。以下只列公开信息，方括号是来源编号；查不到的字段写"未公开"。本页不给出进入交易流程的概率、IRR 或风险判断。</div>
    <div class="sec"><h3>基本事实</h3><table class="facts">
      ${fact('城市',c.city?esc(c.city):na)}
      ${fact('成立年份',(c.fy??na)+(c.fyNote?`<div style="color:var(--muted);font-size:12px;margin-top:2px">${esc(c.fyNote)}</div>`:''))}
@@ -278,7 +278,7 @@ function ghHead(){
     <select class="ctrl" id="ghtype">${[['core','核心开源产品'],['weak','SDK / 模型发布（信号弱）'],['all','全部仓库']].map(([v,l])=>`<option value="${v}" ${ghType===v?'selected':''}>${l}</option>`).join('')}</select>
     <select class="ctrl" id="ghsort">${[['yoy','排序：活跃贡献者同比'],['qoq','排序：活跃贡献者环比'],['cur','排序：近 3 月活跃贡献者'],['tcon','排序：累计贡献者'],['name','排序：名称']].map(([v,l])=>`<option value="${v}" ${ghSort===v?'selected':''}>${l}</option>`).join('')}</select>
     <label class="ctrl" style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="ghfund" ${ghFund?'checked':''}/>只看有融资事件的</label>`)+
-  `<div class="realnote"><b>真实数据 · 可核对</b>：直接读取公开仓库的完整提交历史，每个仓库都有链接。不含合并提交和机器人账号；贡献者按邮箱去重，是近似值。GitHub 数据接口在采集环境中不可用，所以<b>没有 star 历史</b>。本页只给事实和规则计算的指标，<b>不</b>给起飞概率——开发者活跃度和商业成功之间的关系，还没有在真实数据上验证过。</div>`;
+  `<div class="realnote"><b>真实数据 · 可核对</b>：直接读取公开仓库的完整提交历史，每个仓库都有链接。不含合并提交和机器人账号；贡献者按邮箱去重，是近似值。GitHub 数据接口在采集环境中不可用，所以<b>没有 star 历史</b>。本页只给事实和规则计算的指标，<b>不</b>预测融资或进入交易的概率——开发者活跃度和商业成功之间的关系，还没有在真实数据上验证过。</div>`;
 }
 function ghWireHead(){
   const re=()=>renderBody();
@@ -362,7 +362,7 @@ function openGhDrawer(repo){
 
 // ---------- 视图框架：表头/时光机只渲染一次，拖动时只刷新 #vbody ----------
 const VIEWS={
-  overview:{tm:true,head:()=>headHtml('概览 Overview','全球 AI 行业 · 13 个领域 · 9 个地区 —— 管道、领域与地区热度、本期新信号、事后验证，所有数字都是游标当时可见的','<button class="btn" id="ovAct">查看全部 Act now →</button>'),wireHead:()=>{el('ovAct').onclick=()=>{recFilter='Act now';filterSector='All';goView('companies');};},body:ovBody,wire:ovWire},
+  overview:{tm:true,head:()=>headHtml('概览 Overview','全球 AI 行业 · 13 个领域 · 9 个地区 —— 管道、领域与地区热度、本期新信号、事后验证，所有数字都只用所选时点及之前看得到的数据','<button class="btn" id="ovAct">查看全部 Act now →</button>'),wireHead:()=>{el('ovAct').onclick=()=>{recFilter='Act now';filterSector='All';goView('companies');};},body:ovBody,wire:ovWire},
   companies:{tm:true,head:coHead,wireHead:coWireHead,body:coBody,wire:coWire},
   events:{tm:true,head:()=>headHtml('交易信号','新任 CFO、审计升级、13D、战略评估、债务到期…… 这些事件往往比投行电话早 6–12 个月'),body:evBody,wire:evWire},
   pipeline:{tm:false,head:()=>headHtml('交易管道 Pipeline','按"现在"的数据展示；只有时机层面的判断会调整时机模型，每次调整都有记录、可重置'),body:plBody,wire:plWire},
@@ -376,10 +376,10 @@ const VIEWS={
 // 所以所有跳转（链接、按钮、⌘K）只需 goView(原视图 id)，就会打开对应入口并选中对应的页内切换。
 // 第一个子视图是该入口的默认切换；时光机仍由各视图自己的 tm 决定。
 const NAV_GROUPS=[
-  {label:'概览（虚拟）',views:[['overview','概览']]},
-  {label:'标的筛选（虚拟）',views:[['companies','公司列表'],['events','交易信号']]},
-  {label:'交易管道（虚拟）',views:[['pipeline','交易管道']]},
-  {label:'模型验证（虚拟）',views:[['case','历史案例'],['backtest','回测'],['method','方法论']]},
+  {label:'概览（演示）',views:[['overview','概览']]},
+  {label:'标的筛选（演示）',views:[['companies','公司列表'],['events','交易信号']]},
+  {label:'交易管道（演示）',views:[['pipeline','交易管道']]},
+  {label:'模型验证（演示）',views:[['case','历史案例'],['backtest','回测'],['method','方法论']]},
   {label:'真实数据',views:[['real','公开融资与并购'],['gh','GitHub 开发活跃度']]},
 ];
 const groupOf=v=>NAV_GROUPS.find(g=>g.views.some(([id])=>id===v));
@@ -394,21 +394,21 @@ document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',e=>{cons
 
 // ---------- 时光机 ----------
 function tmLabel(){return tm>=NOW?'<b>现在</b>':`<b>${NOW-tm} 个月前</b>`;}
-function tmBar(){return `<div class="tm"><button class="play" id="tmplay">${playTimer?'暂停':'▶ 回放'}</button>
-  <span class="lbl">时光机：<span id="tmlbl">${tmLabel()}</span></span>
-  <input type="range" min="${E.T_MIN}" max="${NOW}" value="${tm}" id="tmr" aria-label="时光机游标"/>
-  <span class="now">无未来函数：特征、校准、权重学习都只用游标及之前的数据</span></div>`;}
+function tmBar(){return `<div class="tm"><button class="play" id="tmplay">${playTimer?'暂停':'按月回看'}</button>
+  <span class="lbl">历史时点：<span id="tmlbl">${tmLabel()}</span></span>
+  <input type="range" min="${E.T_MIN}" max="${NOW}" value="${tm}" id="tmr" aria-label="历史时点"/>
+  <span class="now">不使用未来信息：特征、校准、权重学习都只用所选时点及之前的数据</span></div>`;}
 function wireTM(){const r=el('tmr');r.oninput=()=>setTm(+r.value);el('tmplay').onclick=togglePlay;}
 function setTm(v){tm=clamp(v,E.T_MIN,NOW);const r=el('tmr');if(r&&+r.value!==tm)r.value=tm;const l=el('tmlbl');if(l)l.innerHTML=tmLabel();renderBody();}
 function togglePlay(){if(playTimer){stopPlay();return;}if(tm>=NOW)setTm(E.T_MIN);el('tmplay').textContent='暂停';playTimer=setInterval(()=>{if(tm>=NOW){stopPlay();return;}setTm(tm+1);},400);}
-function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null;}const b=el('tmplay');if(b)b.textContent='▶ 回放';}
+function stopPlay(){if(playTimer){clearInterval(playTimer);playTimer=null;}const b=el('tmplay');if(b)b.textContent='按月回看';}
 
 function renderObs(){
   const S=E.snapshot(tm),Rr=R(),live=S.rows.filter(r=>r.state==='live'),bt=btReady?E.backtest():null;
   el('obs').innerHTML=`
    <div><span>数据</span><b class="n">合成 · seed 42</b></div>
    <div><span>覆盖公司</span><b>${DATA.length}</b></div>
-   <div><span>游标时点未交易</span><b>${live.length}</b></div>
+   <div><span>所选时点未交易</span><b>${live.length}</b></div>
    <div><span>数据覆盖率</span><b>${Math.round(meanA(S.rows.map(r=>r.coverage))*100)}%</b></div>
    <div><span>校准样本 / 正例</span><b>${Rr.cal.ok?Rr.cal.n+' / '+Rr.cal.pos:'<span class="faint">不足</span>'}</b></div>
    <div><span>回测 AUC（默认）</span><b>${bt?bt.models[0].mean.toFixed(3):'…'}</b></div>
@@ -439,14 +439,14 @@ function ovBody(){
   const pb=x=>`<span class="ovbadge" style="background:${REC[x.rec]}22;color:${REC[x.rec]}">${x.p!=null?pct(x.p):Math.round(x.score)}</span>`;
   return `
    <div class="kpis">
-     <div class="kpi"><div class="k">立即行动 Act now</div><div class="v" style="color:var(--act)">${act.length}<span style="font-size:15px;color:#047857"> + ${items.filter(x=>x.rec==='Prop').length}</span></div><div class="d n">四道门槛全过 + 独家才划算</div></div>
+     <div class="kpi"><div class="k">立即行动 Act now</div><div class="v" style="color:var(--act)">${act.length}<span style="font-size:15px;color:#047857"> + ${items.filter(x=>x.rec==='Prop').length}</span></div><div class="d n">四道门槛全过 + 仅独家成交可达标</div></div>
      <div class="kpi"><div class="k">时机好，但不合适</div><div class="v" style="color:#dc2626">${items.filter(x=>x.rec==='Price'||x.rec==='Size').length}</div><div class="d n">价格/回报或规模不匹配</div></div>
      <div class="kpi"><div class="k">值得买，先建立关系</div><div class="v" style="color:#0284c7">${items.filter(x=>x.rec==='Nurture').length}</div><div class="d n">近期不太会卖</div></div>
-     <div class="kpi"><div class="k">近 12 月上市场 · 抢先识别</div><div class="v">${flagged}<span class="faint" style="font-size:15px"> / ${recent.length}</span></div><div class="d n">进入交易前曾排在前 10%</div></div>
+     <div class="kpi"><div class="k">近 12 月进入交易流程 · 提前识别</div><div class="v">${flagged}<span class="faint" style="font-size:15px"> / ${recent.length}</span></div><div class="d n">进入交易前曾排在前 10%</div></div>
    </div>
    ${caseBanner()}
    <div class="ovgrid">
-     <div class="ovcard"><div class="ovh">独家机会 <span class="faint" style="font-weight:400">· 上市场概率 × 同类独家比例 × 引荐路径</span></div>
+     <div class="ovcard"><div class="ovh">独家机会 <span class="faint" style="font-weight:400">· 进入交易流程的概率 × 同类独家比例 × 引荐路径</span></div>
        ${Rr.live.slice().sort((a,b)=>(b.propOpp||0)-(a.propOpp||0)).slice(0,6).map(x=>item(x.r.id,x.r.co.name,`独家可能 ${pct(x.propChance,0)} · ${x.path?x.path.level+'路径':'无路径'} · ${recLabel(x.rec)}`,pb(x))).join('')}
        <div class="hint">独家交易不只是公司的属性，而是"时机 + 渠道"共同创造的：早知道、又有人能引荐，才谈得到独家。</div>
      </div>
@@ -458,7 +458,7 @@ function ovBody(){
    </div>
    <div class="ovgrid">
      <div class="ovcard"><div class="ovh">事后验证 · 近 12 个月进入交易的公司</div>
-       ${recent.length?recent.slice(0,7).map(z=>item(z.c.id,z.c.name,(z.v.lead!=null?`<span style="color:var(--good)">✓ 提前 ${z.v.lead} 个月进入前 10%</span>`:`<span style="color:#dc2626">✗ 未抢先识别（最好排前 ${Math.round(z.v.best*100)}%）</span>`)+` · ${z.proc}`,`<span class="ovbadge" style="background:#fb923c22;color:#ea580c">${agoTxt(tm-z.o)}</span>`)).join(''):'<div class="hint">该时点之前 12 个月内没有公司进入交易。</div>'}
+       ${recent.length?recent.slice(0,7).map(z=>item(z.c.id,z.c.name,(z.v.lead!=null?`<span style="color:var(--good)">✓ 提前 ${z.v.lead} 个月进入前 10%</span>`:`<span style="color:#dc2626">✗ 未提前识别（最好排前 ${Math.round(z.v.best*100)}%）</span>`)+` · ${z.proc}`,`<span class="ovbadge" style="background:#fb923c22;color:#ea580c">${agoTxt(tm-z.o)}</span>`)).join(''):'<div class="hint">该时点之前 12 个月内没有公司进入交易。</div>'}
        <div class="hint">失手的案例也会列出来。完整统计见「回测」。</div>
      </div>
      <div class="ovcard"><div class="ovh">最新触发事件 <span class="faint" style="font-weight:400">· 近 6 个月</span></div>
@@ -466,7 +466,7 @@ function ovBody(){
      </div>
    </div>
    <div class="ovgrid">
-     <div class="ovcard"><div class="ovh">AI 领域热度 <span class="faint" style="font-weight:400">· ${Rr.cal.ok?'未交易公司的平均上市场倍数':'平均得分 ÷ 50'}</span></div>
+     <div class="ovcard"><div class="ovh">AI 领域热度 <span class="faint" style="font-weight:400">· ${Rr.cal.ok?'未交易公司进入交易流程概率的平均倍数':'平均得分 ÷ 50'}</span></div>
        <div class="heatwrap">${secs.map(s=>`<div class="heatcell${heatK(s.v)}" style="background:${heat(s.v)}" data-sec="${esc(s.k)}" title="${esc(SZ[s.k])} · ${s.n} 家 · 近 12 月 ${s.deals} 笔交易"><div class="hcname">${esc(SZ[s.k])}</div><div class="hcv">×${s.v.toFixed(2)}</div><div class="hcn">${s.n} 家 · 近 12 月成交 ${s.deals}</div></div>`).join('')}</div>
        <div class="ovh" style="margin-top:14px">地区热度</div>
        <div class="heatwrap">${regs.map(s=>`<div class="heatcell${heatK(s.v)}" style="background:${heat(s.v)}" data-reg="${esc(s.k)}" title="${esc(RZ[s.k])} · ${s.n} 家 · 近 12 月 ${s.deals} 笔交易"><div class="hcname">${esc(RZ[s.k])}</div><div class="hcv">×${s.v.toFixed(2)}</div><div class="hcn">${s.n} 家 · 近 12 月成交 ${s.deals}</div></div>`).join('')}</div>
@@ -494,13 +494,13 @@ function thesisBar(){
     <input id="thinput" value="${esc(t.text||'')}" placeholder='投资论点：例如 "北美或以色列创始人控股的 AI 安全与智能体基础设施，核心中型市场"（会自动解析）'/>
     ${sel('thSector',SEC.map(s=>[s,SZ[s]]),'AI 领域 · 不限',t.selSector)}${sel('thOwner',Object.entries(OZ),'股东类型 · 不限',t.selOwner)}${sel('thSize',Object.entries(SIZE_ZH).map(([k,v])=>[k,v.split('（')[0]]),'规模 · 不限',t.selSize)}
     <button class="btn" id="thGo">匹配论点</button>${thesis?'<button class="btn ghost" id="thClear">清除</button>':''}
-  </div>${thesis?`<div class="thesis chips">已识别：${chips.length?chips.map(c=>`<span class="pill fit">${esc(c)}</span>`).join(''):'<span class="faint">未识别到条件</span>'} <span class="faint">· 论点只影响"匹配分"，不改变上市场概率与吸引力</span></div>`:''}`;
+  </div>${thesis?`<div class="thesis chips">已识别：${chips.length?chips.map(c=>`<span class="pill fit">${esc(c)}</span>`).join(''):'<span class="faint">未识别到条件</span>'} <span class="faint">· 论点只影响"匹配分"，不改变进入交易流程的概率与吸引力</span></div>`:''}`;
 }
 function coHead(){
   return headHtml('标的筛选','谁会在 12 个月内进入交易（时机）× 买进来能改善什么（吸引力）',`
     <select class="ctrl" id="fsec"><option value="All">全部 AI 领域</option>${DR.LAYERS.map(L=>`<optgroup label="${esc(L.name)}">${L.sectors.map(s=>`<option value="${esc(s)}" ${s===filterSector?'selected':''}>${esc(SZ[s])}</option>`).join('')}</optgroup>`).join('')}</select>
     <select class="ctrl" id="freg"><option value="All">全部地区</option>${DR.REGIONS.map(r=>`<option value="${esc(r)}" ${r===filterRegion?'selected':''}>${esc(RZ[r])}</option>`).join('')}</select>
-    <select class="ctrl" id="fsort">${[['rec','排序：推荐优先'],['prop','排序：独家机会'],['irr','排序：基准 IRR'],['p','排序：上市场概率'],['attr','排序：投资吸引力'],['fit','排序：论点匹配优先'],['cov','排序：数据覆盖度']].map(([v,l])=>`<option value="${v}" ${sortKey===v?'selected':''}>${l}</option>`).join('')}</select>
+    <select class="ctrl" id="fsort">${[['rec','排序：推荐优先'],['prop','排序：独家机会'],['irr','排序：基准 IRR'],['p','排序：进入交易流程的概率'],['attr','排序：投资吸引力'],['fit','排序：论点匹配优先'],['cov','排序：数据覆盖度']].map(([v,l])=>`<option value="${v}" ${sortKey===v?'selected':''}>${l}</option>`).join('')}</select>
     <div class="tgl" id="wmode" title="自适应：样本足够时用 walk-forward 学习到的权重"><button data-m="adaptive" class="${weightMode==='adaptive'?'on':''}">自适应权重</button><button data-m="expert" class="${weightMode==='expert'?'on':''}">专家权重</button></div>`)+thesisBar();
 }
 function coWireHead(){
@@ -519,7 +519,7 @@ function coWireHead(){
 }
 function fundStrip(){return `<div class="wstrip"><span>基金参数：</span>单笔股权 $<input class="fin" id="fmin" type="number" min="0" value="${FUND.checkMin}"/>–<input class="fin" id="fmax" type="number" min="0" value="${FUND.checkMax}"/>M · 基准 IRR 门槛（hurdle rate） <input class="fin" id="fhur" type="number" min="0" max="60" value="${Math.round(FUND.hurdle*100)}"/>% <span class="faint">· 只影响推荐分类，不影响时机模型；⌘K 里有大型 / 上中型 / 中型基金预设</span></div>`;}
 function setFundUI(f){E.setFund(f);store.set('fund',{checkMin:FUND.checkMin,checkMax:FUND.checkMax,hurdle:FUND.hurdle});}
-function weightStrip(){const w=activeW(tm);return `<div class="wstrip"><span>上市场概率权重：</span>${FK.map(k=>`<span class="wchip"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${FCOL[k]};margin-right:5px"></i>${FNAME[k].short} <b>${Math.round(w[k]*100)}%</b></span>`).join('')}<span class="faint">· ${esc(weightSource(tm))}</span></div>`;}
+function weightStrip(){const w=activeW(tm);return `<div class="wstrip"><span>进入交易流程的概率权重：</span>${FK.map(k=>`<span class="wchip"><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${FCOL[k]};margin-right:5px"></i>${FNAME[k].short} <b>${Math.round(w[k]*100)}%</b></span>`).join('')}<span class="faint">· ${esc(weightSource(tm))}</span></div>`;}
 function coBody(){
   const Rr=R();let items=Rr.items;const cnt=k=>Rr.items.filter(x=>x.rec===k).length;
   if(filterSector!=='All')items=items.filter(x=>x.r.co.sector===filterSector);
@@ -530,10 +530,10 @@ function coBody(){
   const auction=items.filter(x=>x.r.state==='auction'),done=items.filter(x=>x.r.state==='done').sort((a,b)=>a.r.doneAgo-b.r.doneAgo);
   return `
    <div class="kpis">
-     <div class="kpi"><div class="k">立即行动 Act now</div><div class="v" style="color:var(--act)">${cnt('Act now')}<span style="font-size:15px;color:#047857"> + ${cnt('Prop')}</span></div><div class="d n">四道门槛全过 + 独家才划算</div></div>
+     <div class="kpi"><div class="k">立即行动 Act now</div><div class="v" style="color:var(--act)">${cnt('Act now')}<span style="font-size:15px;color:#047857"> + ${cnt('Prop')}</span></div><div class="d n">四道门槛全过 + 仅独家成交可达标</div></div>
      <div class="kpi"><div class="k">时机好，但不合适</div><div class="v" style="color:#dc2626">${cnt('Price')}<span class="faint" style="font-size:15px"> + ${cnt('Size')}</span></div><div class="d n">价格/回报不达标 + 规模不匹配</div></div>
      <div class="kpi"><div class="k">值得买，先建立关系</div><div class="v" style="color:#0284c7">${cnt('Nurture')}</div><div class="d n">回报与规模合适，近期不太会卖</div></div>
-     <div class="kpi"><div class="k">12 个月上市场基准率</div><div class="v">${Rr.cal.ok?pct(Rr.cal.base):'—'}</div><div class="d n">${Rr.cal.ok?Rr.cal.n+' 个已揭晓样本':'样本不足'} · 拍卖 ${cnt('Auction')} / 已交易 ${cnt('Done')}</div></div>
+     <div class="kpi"><div class="k">12 个月进入交易流程的基准率</div><div class="v">${Rr.cal.ok?pct(Rr.cal.base):'—'}</div><div class="d n">${Rr.cal.ok?Rr.cal.n+' 个已揭晓样本':'样本不足'} · 拍卖 ${cnt('Auction')} / 已交易 ${cnt('Done')}</div></div>
    </div>
    ${fundStrip()}
    ${weightStrip()}
@@ -636,7 +636,7 @@ function plBody(){
   DATA.forEach(c=>{const x=Rr.byId.get(c.id);if(x&&x.r.state!=='done')cols[statusOf(c)].push(x);});
   const w=activeW(NOW),passes=fbLog.filter(l=>l.kind==='pass'),touched=Object.keys(statusMap).length;
   return `<div class="callout" style="border-left-color:var(--acc2);background:rgba(56,189,248,.06);border-color:rgba(56,189,248,.25)">管道从空开始：所有公司默认"覆盖中"，只有你的操作会改变状态（已操作 ${touched} 家）。
-     <button class="btn ghost sm" id="prefill" style="margin-left:8px">按当前推荐预填（演示）</button> <span class="faint">把 Act now、独家才划算、建立关系的公司放入"重点跟踪"</span></div>
+     <button class="btn ghost sm" id="prefill" style="margin-left:8px">按当前推荐预填（演示）</button> <span class="faint">把 Act now、仅独家成交可达标、建立关系的公司放入"重点跟踪"</span></div>
    <div class="pl4">${Object.entries(cols).map(([k,arr])=>`<div class="plcol">
       <div style="font-weight:650;margin-bottom:10px">${STATUS_ZH[k]} <span class="faint">· ${arr.length}</span></div>
       ${arr.sort((a,b)=>recScore(b)-recScore(a)).slice(0,k==='New'?12:30).map(x=>`<div class="row" data-id="${x.r.id}" style="padding:9px 11px;margin-bottom:7px">
@@ -644,7 +644,7 @@ function plBody(){
         <div class="meta"><span class="pill">${esc(SZ[x.r.co.sector])}</span><span style="color:${REC[x.rec]}">${x.p!=null?pct(x.p):recLabel(x.rec)}</span><span>吸引力 ${Math.round(x.r.attr)}</span></div></div>`).join('')||'<div class="hint">暂无</div>'}
       ${arr.length>(k==='New'?12:30)?`<div class="hint">另有 ${arr.length-(k==='New'?12:30)} 家（完整列表见标的筛选）</div>`:''}</div>`).join('')}</div>
     <div class="btgrid" style="margin-top:14px">
-      <div class="btcard"><h3>当前生效的上市场概率权重</h3><div class="cap">${esc(weightSource(NOW))}</div>
+      <div class="btcard"><h3>当前生效的权重（进入交易流程的概率）</h3><div class="cap">${esc(weightSource(NOW))}</div>
         <table class="bttable"><tr><th>因子</th><th>基础权重</th><th>你的反馈调整</th><th>生效权重</th></tr>
         ${FK.map(k=>`<tr><td>${FNAME[k].name}</td><td>${(baseW(NOW)[k]*100).toFixed(1)}%</td><td>${fbDelta[k]?((fbDelta[k]>0?'+':'')+(fbDelta[k]*100).toFixed(1)+' pt'):'—'}</td><td><b>${(w[k]*100).toFixed(1)}%</b></td></tr>`).join('')}</table>
         ${hasPref()?`<div class="hint">行业偏好（只影响匹配分）：${Object.entries(sectorPref).filter(([,v])=>v).map(([k,v])=>`${esc(SZ[k])} ${v>0?'+':''}${v}`).join('、')}</div>`:''}
@@ -680,7 +680,7 @@ function caseBody(){
   const firstRow=tl.find(z=>z.u===c.first)||{},sm=D.market.mult[c.co.sector];
   const steps=[];
   c.events.filter(e=>e.month<c.o&&!['deal','banker'].includes(e.type)).forEach(e=>steps.push({m:e.month,t:`${evIcon[e.type]} ${evText({e,co:c.co})}`}));
-  steps.push({m:c.first,t:`系统首次把它排进前 10%${firstRow.p!=null?`（上市场概率 ${pct(firstRow.p)}）`:''}，建议：${recLabel(firstRow.rec||'')}`,hl:true});
+  steps.push({m:c.first,t:`系统首次把它排进前 10%${firstRow.p!=null?`（进入交易流程的概率 ${pct(firstRow.p)}）`:''}，建议：${recLabel(firstRow.rec||'')}`,hl:true});
   const bk=c.events.find(e=>e.type==='banker');
   if(bk)steps.push({m:bk.month,t:`据报道聘请 ${esc(bk.bank)} 启动出售 —— 此时再进场已是竞标`});
   if(c.deal)steps.push({m:c.deal.month,t:`${c.deal.process==='proprietary'?'独家':'拍卖'}成交：${esc(c.deal.buyer)} 以 ${c.deal.mult}× EBITDA 收购（行业当期 ${sm[Math.min(c.deal.month,NOW)]}×，${c.deal.mult<sm[Math.min(c.deal.month,NOW)]?'低于':'高于'}行业倍数）`,hl:true});
@@ -692,7 +692,7 @@ function caseBody(){
        <div class="cap">纵轴：在所有未交易公司中的时机排名百分位（越高越靠前）；底部图标为当月出现的触发事件</div>
        ${svg}
        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
-         <button class="btn" id="caseOpen1">在时光机中打开 · 首次识别当月的备忘录</button>
+         <button class="btn" id="caseOpen1">回到首次识别的月份 · 查看当月备忘录</button>
          <button class="btn ghost" id="caseOpen2">打开 · 进入交易前 1 个月</button></div></div>
      <div class="btcard"><h3>时间线</h3><div class="cap">相对"进入交易"的月份（第 0 月）</div>
        ${steps.map(z=>`<div class="ev"><div class="ic" style="width:54px;font-size:11.5px;color:${z.hl?'var(--acc2)':'var(--faint)'}">${z.m-c.o===0?'第 0 月':(z.m-c.o)+' 月'}</div><div style="${z.hl?'color:var(--ink);font-weight:600':''}">${z.t}</div></div>`).join('')}</div>
@@ -743,7 +743,7 @@ function svgCal(bins){
   [0,mx/2,mx].forEach(v=>{s+=`<line x1="${pad}" x2="${S-12}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e5e7eb"/><text x="${pad-6}" y="${Y(v)}" text-anchor="end" dominant-baseline="middle" class="m">${pct(v,0)}</text><text x="${X(v)}" y="${S-pad+14}" text-anchor="middle" class="m">${pct(v,0)}</text>`;});
   s+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(mx)}" y2="${Y(mx)}" stroke="#6b7280" stroke-dasharray="3 3"/>`;
   bins.forEach(b=>{s+=`<line x1="${X(b.p)}" x2="${X(b.p)}" y1="${Y(b.ci[0])}" y2="${Y(b.ci[1])}" stroke="#0284c7" opacity=".6"/><circle cx="${X(b.p)}" cy="${Y(b.y)}" r="4" fill="#0284c7"/>`;});
-  s+=`<text x="${(S+pad)/2}" y="${S-6}" text-anchor="middle" class="m">预测概率</text><text x="10" y="${(S-pad)/2}" text-anchor="middle" class="m" transform="rotate(-90 10 ${(S-pad)/2})">实际上市场率</text>`;
+  s+=`<text x="${(S+pad)/2}" y="${S-6}" text-anchor="middle" class="m">预测概率</text><text x="10" y="${(S-pad)/2}" text-anchor="middle" class="m" transform="rotate(-90 10 ${(S-pad)/2})">实际进入交易流程的比例</text>`;
   return s+'</svg>';
 }
 function btHead(){return headHtml('回测 Backtest',`Walk-forward：在每个历史时点 t，只用 t 及之前的数据打分，再看未来 ${H} 个月谁真的进入了交易`,'<button class="btn ghost" id="robBtn">多种子稳健性检验</button>');}
@@ -763,38 +763,38 @@ function btBody(){
     return `<table class="bttable"><tr><th>分组</th><th>占全体</th><th>占前 10%</th><th>前 10% 命中率</th><th>组内基准</th><th>倍数</th></tr>${Object.entries(labels).map(([k,l])=>{const x=g[k];return `<tr><td>${l}</td><td>${pct(x.all/tot,0)}</td><td>${pct(x.top/tt,0)}</td><td><b>${pct(x.prec,1)}</b> <span class="faint">[${pct(x.ci[0],0)}–${pct(x.ci[1],0)}]</span></td><td>${pct(x.base,1)}</td><td>${x.lift.toFixed(2)}×</td></tr>`;}).join('')}</table>`;};
   const robHtml=robust==='running'?'<div class="hint">正在用 8 个不同种子重新生成数据并回测…</div>':Array.isArray(robust)?(()=>{
     const st=k=>{const v=robust.map(r=>r[k]),m=meanA(v),s=Math.sqrt(meanA(v.map(x=>(x-m)**2)));return {m,s,min:Math.min(...v),max:Math.max(...v)};};
-    const rows=[['adaptive','AUC · 自适应权重',v=>v.toFixed(3)],['expert','AUC · 专家权重',v=>v.toFixed(3)],['ready','AUC · 仅交易可得性',v=>v.toFixed(3)],['fin','AUC · 仅财务质量',v=>v.toFixed(3)],['lift','Precision@10% 倍数',v=>v.toFixed(2)+'×'],['recall','抢先捕获率',v=>pct(v,0)],['prop','其中独家交易',v=>pct(v,0)],['base','12 个月上市场基准',v=>pct(v,1)]];
+    const rows=[['adaptive','AUC · 自适应权重',v=>v.toFixed(3)],['expert','AUC · 专家权重',v=>v.toFixed(3)],['ready','AUC · 仅交易可得性',v=>v.toFixed(3)],['fin','AUC · 仅财务质量',v=>v.toFixed(3)],['lift','Precision@10% 倍数',v=>v.toFixed(2)+'×'],['recall','提前识别率',v=>pct(v,0)],['prop','其中独家交易',v=>pct(v,0)],['base','12 个月进入交易流程的基准',v=>pct(v,1)]];
     return `<table class="bttable"><tr><th>指标</th><th>均值</th><th>标准差</th><th>范围</th></tr>${rows.map(([k,l,f])=>{const s=st(k);return `<tr><td>${l}</td><td><b>${f(s.m)}</b></td><td>${f(s.s).replace('×','')}</td><td class="faint">${f(s.min)} – ${f(s.max)}</td></tr>`;}).join('')}</table>
       <div class="insight">8 个种子里，自适应权重有 <b>${robust.filter(r=>r.adaptive>r.expert).length}/8</b> 次优于专家权重。seed 42（界面所用）没有经过挑选。</div>`;})():'<div class="hint">点击右上角按钮：用 8 个不同随机种子重新生成整套数据并完整回测，检查结论是否依赖某一次随机。</div>';
   return `
    <div class="callout"><b>先说清楚这个回测能证明什么、不能证明什么。</b>
      <ul><li>数据是合成的：生成器里写明了"实控人年龄、PE 持有期、新任 CFO 等与出售有关"。这里证明的是<b>管线正确</b>（无泄漏、能从噪声中找回信号、指标可信），不证明真实世界有效。</li>
-     <li>只评估"时机"（会不会在 12 个月内上市场）。"吸引力"和回报门槛需要真实的交易回报数据才能回测，目前是专家权重。</li>
+     <li>只评估"时机"（会不会在 12 个月内进入交易流程）。"吸引力"和回报门槛需要真实的交易回报数据才能回测，目前是专家权重。</li>
      <li>口径：本页数字来自界面所用的 <b>seed 42</b>；README 里的数字是 <b>8 个种子的均值</b>，可点右上角"多种子稳健性检验"现场复现。</li></ul></div>
    <div class="kpis">
      <div class="kpi"><div class="k">AUC（默认模型 · seed 42）</div><div class="v">${m0.mean.toFixed(3)}</div><div class="d n">±${(1.96*m0.se).toFixed(3)}（95%）· 随机 = 0.5</div></div>
      <div class="kpi"><div class="k">Precision@前 10%</div><div class="v">${pct(P.p,1)}</div><div class="d n">[${pct(P.ci[0],1)}, ${pct(P.ci[1],1)}] · 基准 ${pct(bt.base,1)} · ${P.lift.toFixed(2)}×</div></div>
-     <div class="kpi"><div class="k">抢先捕获率</div><div class="v">${pct(rc.rate,0)}</div><div class="d n">${rc.caught}/${rc.eligible} 次上市场 · 中位提前 ${rc.medianLead??'—'} 个月</div></div>
+     <div class="kpi"><div class="k">提前识别率</div><div class="v">${pct(rc.rate,0)}</div><div class="d n">${rc.caught}/${rc.eligible} 次进入交易流程 · 中位提前 ${rc.medianLead??'—'} 个月</div></div>
      <div class="kpi"><div class="k">其中：独家交易</div><div class="v">${pct(rc.byProc.proprietary.rate,0)}</div><div class="d n">${rc.byProc.proprietary.caught}/${rc.byProc.proprietary.n} · 拍卖 ${pct(rc.byProc.auction.rate,0)}（抢在投行之前）</div></div>
    </div>
    <div class="btgrid">
      <div class="btcard"><h3>模型 vs 基线（AUC）</h3><div class="cap">${bt.cursors.length} 个时点 × 每期约 ${Math.round(bt.totN/bt.cursors.length)} 家未交易公司 · 误差线为 95% 区间</div>
        ${svgBars(bt.models.map(m=>({label:m.name,value:m.mean,err:1.96*m.se,color:m.key==='adaptive'?'#0284c7':m.key==='expert'?'#3b82f6':'#475569'})),{min:0.3,max:0.95,ref:0.5,refLabel:'随机'})}
-       <div class="insight">"交易可得性"单独就有 <b>${ready.mean.toFixed(3)}</b>：股东压力和先行事件决定了"会不会卖"。价值创造空间单独只有 <b>${vc.mean.toFixed(3)}</b>（低于 0.5）—— 利润率低、改善空间大的公司反而更少上市场。所以本系统把<b>时机</b>和<b>吸引力</b>分开打分，而不是混成一个分数。</div>
+       <div class="insight">"交易可得性"单独就有 <b>${ready.mean.toFixed(3)}</b>：股东压力和先行事件决定了"会不会卖"。价值创造空间单独只有 <b>${vc.mean.toFixed(3)}</b>（低于 0.5）—— 利润率低、改善空间大的公司反而更少进入交易流程。所以本系统把<b>时机</b>和<b>吸引力</b>分开打分，而不是混成一个分数。</div>
        <div class="insight">学习权重 vs 专家权重（同一批 ${pd.n} 个时点配对）：${diff>=0?'+':''}${diff.toFixed(3)} ± ${(1.96*pd.diffSe).toFixed(3)}。${Math.abs(diff)<1.96*pd.diffSe?'差异在误差范围内。':diff>0?'学习权重更好。':'专家权重更好。'}</div></div>
      <div class="btcard"><h3>AUC 随时间</h3><div class="cap">早期时点学习样本不足，自适应权重等同于专家权重</div>
        ${svgLines([{name:'自适应权重',color:'#0284c7',pts:bt.perCursor.filter(c=>c.adaptive!=null).map(c=>({x:c.t,y:c.adaptive}))},{name:'专家权重',color:'#3b82f6',pts:bt.perCursor.filter(c=>c.expert!=null).map(c=>({x:c.t,y:c.expert}))}],{ymin:0.3,ymax:1,ticks:[0.4,0.6,0.8,1.0],ref:0.5})}</div>
      <div class="btcard"><h3>概率校准</h3><div class="cap">每期用 t−${H} 之前已揭晓的标签拟合 σ(a + b·分数)，斜率做收缩；等频分 ${cal.bins.length} 箱</div>
        <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">${svgCal(cal.bins)}
        <div style="flex:1;min-width:180px;font-size:12px;color:var(--muted)">点越靠近对角线越准，竖线为 95% Wilson 区间。<br><br>Brier 技能分 <b style="color:var(--ink)">${cal.bss!=null?cal.bss.toFixed(3):'—'}</b><br><span class="faint">相对"永远报基准率"的改进；&gt; 0 表示有增益。</span></div></div></div>
-     <div class="btcard"><h3>因子信息系数（IC）</h3><div class="cap">每期计算因子分位与"是否上市场"的 Spearman 相关，再取均值</div>
+     <div class="btcard"><h3>因子信息系数（IC）</h3><div class="cap">每期计算因子分位与"是否进入交易流程"的 Spearman 相关，再取均值</div>
        ${svgBars(bt.ic.map(x=>({label:FNAME[x.key].name,value:x.mean,color:FCOL[x.key],suffix:`  t=${x.t.toFixed(1)}`})),{min:-icMax,max:icMax,lw:150})}
        <div class="insight">相邻时点的预测窗口重叠，样本不独立，t 值<b>偏乐观</b>。负 IC 的因子不是"坏因子"：它们衡量的是值不值得买，而不是会不会卖。</div></div>
      <div class="btcard"><h3>消融：去掉一个因子后 AUC 下降多少</h3><div class="cap">基于专家权重，其余权重按比例放大；正数 = 对预测时机有贡献</div>
        ${svgBars(bt.ablation.map(x=>({label:'去掉 '+FNAME[x.key].short,value:x.mean,err:1.96*x.se,color:FCOL[x.key]})),{min:-ablMax,max:ablMax,lw:150})}</div>
      <div class="btcard"><h3>学习到的权重（截至现在）</h3><div class="cap">${L.ok?`L2 正则逻辑回归 · ${L.n} 个样本 / ${L.pos} 个正例 · 只用 ${NOW-L.through} 个月前已揭晓的标签`:'样本不足'}</div>
        ${L.ok?`<table class="bttable"><tr><th>因子</th><th>专家</th><th>学习</th><th>β ± SE（每 10 分位）</th><th>z</th></tr>${FK.map(k=>`<tr><td>${FNAME[k].name}</td><td>${Math.round(E.EXPERT_W[k]*100)}%</td><td><b>${Math.round(L.w[k]*100)}%</b></td><td>${L.beta[k].toFixed(3)} ± ${L.se[k].toFixed(3)}</td><td style="color:${Math.abs(L.beta[k]/L.se[k])>=2?'var(--good)':'var(--faint)'}">${(L.beta[k]/L.se[k]).toFixed(1)}</td></tr>`).join('')}</table><div class="insight">负系数的因子权重截断为 0。|z| ≥ 2 标绿。</div>`:''}</div>
-     <div class="btcard"><h3>提前期分布</h3><div class="cap">被抢先捕获的公司，在进入交易前第几个月首次进入前 10%</div>
+     <div class="btcard"><h3>提前期分布</h3><div class="cap">被提前识别的公司，在进入交易前第几个月首次进入前 10%</div>
        ${svgBars(rc.leadHist.map((n,i)=>({label:`提前 ${i+1} 个月`,value:n,color:'#059669'})),{min:0,max:Math.max(1,...rc.leadHist),fmt:v=>v+' 家',lw:110,rowH:20})}
        <div class="insight">提前 ${H} 个月是窗口上限：部分公司在整个窗口期都排在前列（例如 PE 持有期已到、实控人高龄）。</div></div>
      <div class="btcard"><h3>按股东类型分组检验</h3><div class="cap">模型是不是只会抓"PE 持有到期"这种容易的？</div>
@@ -809,10 +809,10 @@ function btBody(){
      <div class="btcard"><h3>覆盖度分组检验（偏差自查）</h3><div class="cap">没有利润率披露或招聘数据的私有公司，会不会被系统性低估？</div>
        ${grpTable(bt.coverage,{lo:'覆盖 < 70%',hi:'覆盖 ≥ 70%'})}
        <div class="insight">因子已按证据量向中位数收缩（√(可得子信号数 ÷ 适用子信号数)）。${bt.coverage.lo.lift<bt.coverage.hi.lift*0.85?'低覆盖组倍数明显偏低，说明缺失的利润率和招聘数据确实损失了信息 —— 接入真实数据时应优先补齐这一块。':'两组倍数接近，说明缺失数据没有造成明显偏差。'}</div></div>
-     <div class="btcard"><h3>漏报 · 进入交易前从未进入前 10%</h3><div class="cap">点击可把时光机拨到上市场前 1 个月，看当时系统怎么看它</div>
-       <table class="bttable"><tr><th>公司</th><th>上市场</th><th>流程</th><th>最好排名</th><th>可能原因</th></tr>
+     <div class="btcard"><h3>漏报 · 进入交易前从未进入前 10%</h3><div class="cap">点击可回到进入交易流程前 1 个月，看当时系统怎么看它</div>
+       <table class="bttable"><tr><th>公司</th><th>进入交易流程</th><th>流程</th><th>最好排名</th><th>可能原因</th></tr>
        ${bt.misses.slice(0,8).map(e=>`<tr><td><a data-jump="${e.co.id}" data-t="${e.o-1}">${esc(e.co.name)}</a></td><td>${NOW-e.o} 月前</td><td>${e.process==='auction'?'拍卖':'独家'}</td><td>前 ${Math.round(e.best*100)}%</td><td class="faint">${esc(e.why)}</td></tr>`).join('')||'<tr><td colspan="5" class="faint">无</td></tr>'}</table></div>
-     <div class="btcard"><h3>误报 · 频繁进入前 10% 但至今未上市场</h3><div class="cap">注意右删失：其中一部分可能只是"还没到时候"</div>
+     <div class="btcard"><h3>误报 · 频繁进入前 10% 但至今未进入交易流程</h3><div class="cap">注意右删失：其中一部分可能只是"还没到时候"</div>
        <table class="bttable"><tr><th>公司</th><th>进入前 10% 的期数</th><th>股东类型</th></tr>
        ${bt.falsePos.map(f=>`<tr><td><a data-jump="${f.co.id}" data-t="${NOW}">${esc(f.co.name)}</a></td><td>${f.n} / ${bt.cursors.length}</td><td class="faint">${esc(OZ[f.co.own])}</td></tr>`).join('')}</table></div>
      <div class="btcard full"><h3>多种子稳健性</h3><div class="cap">结论是否依赖某一次随机生成？</div>${robHtml}</div>
@@ -826,20 +826,20 @@ function mdBody(){
   const L=E.learned(NOW),w=activeW(NOW);
   return `
    <div class="mcard"><h3>1 · 问题定义：PE 的超额收益在哪里</h3><p>中型市场里，好公司大家都知道，难的是<b>在投行组织拍卖之前</b>接触到它。所以系统回答两个问题，并且刻意分开：</p>
-     <p>① <b>上市场概率（时机）</b>：未来 ${H} 个月内，公司进入交易流程（聘请投行，或直接完成独家交易）的校准概率。可回测。<br>② <b>投资吸引力（价值）</b>：财务质量 ${Math.round(E.ATTR_W.fin*100)}% + 价值创造空间 ${Math.round(E.ATTR_W.vc*100)}% + 杠杆承受力 ${Math.round(E.ATTR_W.lev*100)}% + 价格 ${Math.round(E.PRICE_W*100)}%。没有真实回报数据之前无法回测，如实标注为专家权重。</p>
+     <p>① <b>进入交易流程的概率（时机）</b>：未来 ${H} 个月内，公司进入交易流程（聘请投行，或直接完成独家交易）的校准概率。可回测。<br>② <b>投资吸引力（价值）</b>：财务质量 ${Math.round(E.ATTR_W.fin*100)}% + 价值创造空间 ${Math.round(E.ATTR_W.vc*100)}% + 杠杆承受力 ${Math.round(E.ATTR_W.lev*100)}% + 价格 ${Math.round(E.PRICE_W*100)}%。没有真实回报数据之前无法回测，如实标注为专家权重。</p>
      <p>建议档位：概率 ≥ 基准 ${E.ACT_LIFT} 倍、吸引力 ≥ ${E.ATTR_MIN}，再加上回报和基金规模两道门槛，四道都过才是 Act now（见下一节）。已进入拍卖或已交割的公司单列，不参与预测排序。</p></div>
    <div class="mcard"><h3>1.5 · 推荐逻辑：四道门槛</h3>
-     <p>Act now 需要同时满足：① 时机：上市场概率 ≥ 基准 ${E.ACT_LIFT} 倍；② 吸引力 ≥ ${E.ATTR_MIN}；③ 默认假设下基准情景 IRR ≥ ${pct(FUND.hurdle,0)}；④ 股权投资额在 $${FUND.checkMin}–${FUND.checkMax}M 之间（基金参数可在标的筛选页调整）。不满足的拆开标注，各有对应动作：</p>
+     <p>Act now 需要同时满足：① 时机：进入交易流程的概率 ≥ 基准 ${E.ACT_LIFT} 倍；② 吸引力 ≥ ${E.ATTR_MIN}；③ 默认假设下基准情景 IRR ≥ ${pct(FUND.hurdle,0)}；④ 股权投资额在 $${FUND.checkMin}–${FUND.checkMax}M 之间（基金参数可在标的筛选页调整）。不满足的拆开标注，各有对应动作：</p>
      <table><tr><th>分类</th><th>含义</th><th>下一步</th></tr>
-       <tr><td>时机好 · 独家才划算</td><td>按拍卖价回报不达标，但按独家价能过门槛，且同类公司独家比例 ≥ 40%、我们有引荐路径</td><td>尽快通过引荐路径接触，争取在聘请投行之前进入独家谈判</td></tr>
+       <tr><td>时机合适，仅独家成交可达标</td><td>按拍卖价回报不达标，但按独家价能过门槛，且同类公司独家比例 ≥ 40%、我们有引荐路径</td><td>尽快通过引荐路径接触，争取在聘请投行之前进入独家谈判</td></tr>
        <tr><td>时机好 · 价格不合适</td><td>可能要卖，但回报不达标或吸引力不足</td><td>给出"最高可接受入场倍数"，价格回落再推进</td></tr>
        <tr><td>时机好 · 规模不匹配</td><td>股权需求超出或低于基金区间</td><td>LP 联合投资 / 组团，或作为被投企业的补强标的</td></tr>
        <tr><td>建立关系</td><td>回报、规模、吸引力都合适，但近期不太会卖</td><td>合伙人季度触达，订阅触发事件</td></tr>
        <tr><td>Watch</td><td>时机中等，价值面都合适</td><td>概率到基准 2 倍时升级</td></tr></table></div>
    <div class="mcard"><h3>1.6 · 价格与独家机会</h3>
-     <p><b>价格</b>：① 行业 EV/EBITDA 在自身历史中的分位（越贵吸引力越低，占吸引力 20%）；② 合理入场倍数 —— 用游标之前的历史成交做岭回归：<code>ln(成交倍数 / 行业倍数) = b0 + b1·增速分位 + b2·利润率分位 + b3·独家</code>，LBO 默认就用这个价格。</p>
-     <p><b>独家机会</b> = 上市场概率 × 同类公司（股东类型 × 规模）历史独家成交比例（向先验收缩）× 引荐路径强度。独家交易不只是公司属性，而是"时机 + 渠道"共同创造的。</p></div>
-   <div class="mcard"><h3>2 · 时点一致（无未来函数）</h3>
+     <p><b>价格</b>：① 行业 EV/EBITDA 在自身历史中的分位（越贵吸引力越低，占吸引力 20%）；② 合理入场倍数 —— 用该时点之前的历史成交做岭回归：<code>ln(成交倍数 / 行业倍数) = b0 + b1·增速分位 + b2·利润率分位 + b3·独家</code>，LBO 默认就用这个价格。</p>
+     <p><b>独家机会</b> = 进入交易流程的概率 × 同类公司（股东类型 × 规模）历史独家成交比例（向先验收缩）× 引荐路径强度。独家交易不只是公司属性，而是"时机 + 渠道"共同创造的。</p></div>
+   <div class="mcard"><h3>2 · 时点一致（不使用未来信息）</h3>
      <p><code>snapshot(t)</code> 只读取 ≤ t 的观测；校准和权重学习只用 t−${H} 之前已揭晓的标签；证据链、风险、LBO 默认假设、股权情景、历史类比、触发事件流也都按 t 重新计算。</p>
      <p><code>tests/leakage_test.js</code> 在 8 个时点上把 t 之后的数据（含投行、交割事件和市场倍数）<b>截断</b>，或保留长度但<b>随机化并插入虚假的未来事件</b>，要求全部输出逐位不变；反向对照确认测试本身有检出能力。</p>
      <pre>$ node tests/leakage_test.js
@@ -849,23 +849,23 @@ t=12 … t=47   截断 ✓  扰动 ✓
      <p>每个子信号在同一时点、全体公司中转换为横截面分位。股东类型专属的信号（实控人年龄、PE 持有期、13D、母公司战略评估）只在适用的公司之间比较 ——"不适用"不等于"缺失"。缺失（如私有公司没有利润率披露）如实处理，并按证据量向中位数收缩：<code>50 + (均值 − 50) × √(可得数 ÷ 适用数)</code>。</p>
      <table><tr><th>子信号</th><th>所属因子</th><th>适用</th><th>来源</th><th>先行</th></tr>${E.SUBS.map(s=>`<tr><td>${s.k==='frag'?'行业碎片化 · 补强并购（add-on）空间':s.name}</td><td>${FNAME[s.f].short}</td><td class="faint">${s.ap==='debt'?'有负债':Array.isArray(s.ap)?s.ap.map(a=>OZ[a]).join('、'):'全部'}</td><td class="faint">${s.src}</td><td>${s.lead?'✓':''}</td></tr>`).join('')}</table></div>
    <div class="mcard"><h3>4 · 权重：专家先验 vs 数据学习</h3>
-     <p>上市场概率 = σ(a + b × Σ 权重 × 因子分位)。自适应模式在每个时点用此前已揭晓的样本拟合 L2 正则逻辑回归，负系数截断为 0；样本不足时回退到专家权重。校准斜率做收缩，防止最高档概率外推过度。</p>
+     <p>进入交易流程的概率 = σ(a + b × Σ 权重 × 因子分位)。自适应模式在每个时点用此前已揭晓的样本拟合 L2 正则逻辑回归，负系数截断为 0；样本不足时回退到专家权重。校准斜率做收缩，防止最高档概率外推过度。</p>
      <table><tr><th>因子</th><th>专家先验</th><th>学习（现在）</th><th>当前生效</th><th>吸引力权重</th></tr>${FK.map(k=>`<tr><td>${FNAME[k].name}</td><td>${Math.round(E.EXPERT_W[k]*100)}%</td><td>${L.ok?Math.round(L.w[k]*100)+'%':'—'}</td><td><b>${Math.round(w[k]*100)}%</b></td><td>${E.ATTR_W[k]?Math.round(E.ATTR_W[k]*100)+'%':'—'}</td></tr>`).join('')}</table></div>
    <div class="mcard"><h3>5 · 快速 LBO</h3>
-     <p>年度模型：EBITDA 按收入增速和利润率改善（3 年内线性爬坡）滚动；FCF = EBITDA × 现金转换率 − 利息，全部用于还债。价值桥精确分解为 <code>EBITDA 增长 × 入场倍数</code> + <code>倍数变化 × 退出 EBITDA</code> + <code>去杠杆</code>。默认假设全部取自游标时点可见的数据：入场与退出倍数 = 行业当期 EV/EBITDA，杠杆随杠杆承受力因子在 3–6× 之间，利润率改善 = 与行业中位数差距的一半（上限 5 个百分点）。这是筛选工具，不替代完整模型。</p></div>
+     <p>年度模型：EBITDA 按收入增速和利润率改善（3 年内线性爬坡）滚动；FCF = EBITDA × 现金转换率 − 利息，全部用于还债。价值桥精确分解为 <code>EBITDA 增长 × 入场倍数</code> + <code>倍数变化 × 退出 EBITDA</code> + <code>去杠杆</code>。默认假设全部取自该时点可见的数据：入场与退出倍数 = 行业当期 EV/EBITDA，杠杆随杠杆承受力因子在 3–6× 之间，利润率改善 = 与行业中位数差距的一半（上限 5 个百分点）。这是筛选工具，不替代完整模型。</p></div>
    <div class="mcard"><h3>5.5 · 股权投资回报情景（少数股权）</h3>
      <p>AI 公司估值倍数高、利润率低，杠杆收购测算不一定是合适的框架。所以合成公司的详情里，在 LBO 旁边另算一组少数股权情景：入场买入 ${pct(E.EQ_DEMO.stake,0)} 股权，不加杠杆、不控股；入场倍数和收入增速与 LBO 相同，没有利润率改善计划；持有 ${E.EQ_DEMO.years} 年，经营现金流留在公司；退出倍数 = 入场倍数 × ${E.EQ_DEMO.scen.down.multX} / ${E.EQ_DEMO.scen.base.multX} / ${E.EQ_DEMO.scen.up.multX}，累计稀释 ${pct(E.EQ_DEMO.scen.down.dilution,0)} / ${pct(E.EQ_DEMO.scen.base.dilution,0)} / ${pct(E.EQ_DEMO.scen.up.dilution,0)}（下行 / 基准 / 上行），下行按上市后减持、折价 ${pct(E.EQ_DEMO.scen.down.discount,0)} 退出。以上都是<b>演示假设</b>，集中写在 <code>model.js</code> 的 <code>EQ_DEMO</code> 里。</p>
      <p>并排对比时用一个中间情景拆分差别：同一 LBO 去掉全部新增债务（仍控股）。LBO 减中间情景 = 杠杆的影响；中间情景减股权情景 = 控股与条款（利润率改善、稀释、费用）的影响；公司原有债务在股权情景里保留、在 LBO 里再融资，这部分单独列出。股权情景不进入推荐门槛，不改变任何推荐分类；"真实数据"入口不计算回报。</p></div>
    <div class="mcard"><h3>6 · 回测协议</h3>
-     <p>Walk-forward：时点 ${E.T_MIN}–${NOW-H} 逐期打分。报告 AUC 与单因子基线、Precision@10%（Wilson 区间）、<b>抢先捕获率</b>（上市场前 ${H} 个月内曾进入前 10%，分独家 / 拍卖）、提前期、校准曲线与 Brier 技能分、因子 IC、消融、按股东类型和覆盖度的分组检验、漏报与误报明细、多种子稳健性。</p>
-     <p class="faint">已知偏差：相邻时点预测窗口重叠，标准误偏小；"至今未上市场"存在右删失；校准斜率的收缩强度是在多种子回测上选的。</p></div>
+     <p>Walk-forward：时点 ${E.T_MIN}–${NOW-H} 逐期打分。报告 AUC 与单因子基线、Precision@10%（Wilson 区间）、<b>提前识别率</b>（进入交易流程前 ${H} 个月内曾进入前 10%，分独家 / 拍卖）、提前期、校准曲线与 Brier 技能分、因子 IC、消融、按股东类型和覆盖度的分组检验、漏报与误报明细、多种子稳健性。</p>
+     <p class="faint">已知偏差：相邻时点预测窗口重叠，标准误偏小；"至今未进入交易流程"存在右删失；校准斜率的收缩强度是在多种子回测上选的。</p></div>
    <div class="mcard"><h3>7 · 人在环路</h3>
      <p>反馈按它判断的是什么来使用：只有<b>时机层面</b>的判断会调整时机模型 ——"推进接触"（认为近期会卖）记为 y = 1，"Pass · 近期不会卖"记为 y = 0；权重更新 <code>Δw_k = 0.06 × (y − 0.5) × (g_k − ḡ) / 100</code>，零和，每次显示前后对比。"Pass · 价格/规模/管理层"不说明时机信号错了，只记录（进入 Pass 原因分布）；"Pass · 行业或论点不符"只调整论点匹配分。"重点跟踪"只改管道状态。全部可一键重置。</p></div>
    <div class="mcard"><h3>8 · 引荐路径</h3><p>关系图谱包含合伙人、运营合伙人、被投企业 CEO、投行董事总经理、律所与会计师、行业前高管。Dijkstra，边代价 −ln(亲密度)，找的是亲密度乘积最大的路径。经过投行的路径会被标注 —— 投行介入往往意味着最终会走拍卖。</p></div>
    <div class="mcard"><h3>8.5 · 接入真实数据</h3>
      <p><b>私有公司财务数据误差大怎么办？</b>收入和利润率用区间而不是点估计，多源交叉（Grata、SourceScrub、人数 × 行业人效）并按置信度降权；在拿到管理层报表和 QoE 之前，这些数字只用于<b>排序</b>，不用于<b>定价</b>。系统里的覆盖度和"估计值"标注就是为此设计的。</p>
-     <p><b>"上市场"这个标签怎么定义？</b>取最早可观测的进入交易信号：投行委托公告、CIM 在市场流传、交易公告，三者取最早；用 PitchBook 历史交易回填，包括撤回的流程（撤回本身也是信号）。</p>
-     <p><b>上线后怎么验证？</b>先跑 6 个月影子模式：系统名单与团队实际项目流并行，不干预决策；记录每次 Pass 的原因；季度复盘错过清单（我们 Pass 掉、后来成交的公司）。看三个指标：团队覆盖的前 10% 中最终上市场的比例、独家项目占比、平均提前期。</p></div>
+     <p><b>"进入交易流程"这个标签怎么定义？</b>取最早可观测的进入交易信号：投行委托公告、CIM 在市场流传、交易公告，三者取最早；用 PitchBook 历史交易回填，包括撤回的流程（撤回本身也是信号）。</p>
+     <p><b>上线后怎么验证？</b>先跑 6 个月影子模式：系统名单与团队实际项目流并行，不干预决策；记录每次 Pass 的原因；季度复盘错过清单（我们 Pass 掉、后来成交的公司）。看三个指标：团队覆盖的前 10% 中最终进入交易流程的比例、独家项目占比、平均提前期。</p></div>
    <div class="mcard"><h3>9 · 局限</h3>
      <p>① 数据是合成的：回测证明管线正确，不证明真实世界有效。② 吸引力分还没有用真实回报校准。③ 在这份数据上，"交易可得性"单独就接近完整模型，其他因子对时机的增量很小。④ 真实世界的私有公司数据（收入、利润率）误差大，需要尽调核实。⑤ 关系图谱是静态快照。⑥ 股权投资回报情景的持股比例、稀释、退出倍数和折价都是演示假设，没有真实融资条款支撑。</p></div>
    <div class="mcard"><h3>生产环境数据源与合规</h3><p>交易与股东结构：PitchBook / Capital IQ；私有公司画像：Grata / SourceScrub；人事变动：授权人物数据商（不爬取 LinkedIn）；13D 与公告：SEC EDGAR；信用：评级机构与贷款数据；招聘：职位聚合数据。演示环境中所有公司、人物、机构均为虚构，邮箱使用保留域名 .example。</p></div>`;
@@ -935,7 +935,7 @@ function lboHtml(x){
   return `<div class="lbo">${f('entry','入场 EV/EBITDA（×）',0.25)}${f('exit','退出 EV/EBITDA（×）',0.25)}${f('levS','优先级债（× EBITDA）',0.25)}${f('levJ','次级债（× EBITDA）',0.25)}${f('cagr','收入年增速（%）',0.5,100)}${f('dMargin','利润率改善（pt）',0.25,100)}${f('years','持有期（年）',1)}${f('pool','管理层期权池（%）',1,100)}</div>
     <details class="subd"><summary>融资与现金流假设</summary><div class="lbo" style="margin-top:8px">${f('rS','优先级利率（%）',0.25,100)}${f('rJ','次级利率（%）',0.25,100)}${f('feeTx','交易费用（% EV）',0.25,100)}${f('feeFin','融资费用（% 债务）',0.25,100)}${f('tax','税率（%）',1,100)}${f('capex','资本开支（% 收入）',0.5,100)}${f('nwc','营运资本（% 收入增量）',1,100)}${f('da','折旧摊销（% 收入）',0.5,100)}</div></details>
     <div id="lboOut">${lboOut()}</div>
-    <div class="hint">默认假设全部取自游标时点：入场倍数 = 用历史成交估计的合理倍数（按拍卖价；独家价 ${lboState.d.propEntry.toFixed(2)}×，可直接改入场倍数测算）；杠杆随杠杆承受力在 3–5.5× 之间（优先级上限 4×）；利润率改善 = 与行业中位数差距的一半（上限 4 pt）。筛选用，不替代完整模型。</div>`;
+    <div class="hint">默认假设全部取自该时点：入场倍数 = 用历史成交估计的合理倍数（按拍卖价；独家价 ${lboState.d.propEntry.toFixed(2)}×，可直接改入场倍数测算）；杠杆随杠杆承受力在 3–5.5× 之间（优先级上限 4×）；利润率改善 = 与行业中位数差距的一半（上限 4 pt）。筛选用，不替代完整模型。</div>`;
 }
 function lboOut(){
   const p=lboState.p,o=E.lbo(p),sc=E.scenarios(p),mx=E.maxEntry(p);
@@ -999,7 +999,7 @@ function openDrawer(id,t=tm){
        <div class="meta"><span class="pill">${esc(SZ[c.sector])} · ${esc(c.subsector)}</span>${c.platform?`<span class="pill plat">大型平台 · 也覆盖 ${esc(c.alsoIn.map(z=>SZ[z]).join('、'))}</span>`:''}<span class="pill">${esc(ownerPill(r))}</span><span class="pill">${esc(RZ[c.region])}</span><span class="pill">EBITDA ${money(r.ebitda)}${r.marginEst?'*':''}</span>${fit!=null?`<span class="pill fit">匹配 ${fit}</span>`:''}</div></div>
    </div>
    <div class="twoscore">
-     <div><div class="k">上市场概率（12 个月）· 时机</div><div class="v" style="color:${REC[x.rec]}">${x.p!=null?pct(x.p,1):recLabel(x.rec)}</div><div class="d">${x.p!=null?`同期基准 ${pct(Rr.cal.base,1)} · ${x.lift.toFixed(2)}×${x.propChance!=null?` · 独家可能 ${pct(x.propChance,0)}`:''}`:x.rec==='Auction'||x.rec==='Done'?'不再给出概率':'校准样本不足，按排名分档'}</div></div>
+     <div><div class="k">进入交易流程的概率（12 个月）· 时机</div><div class="v" style="color:${REC[x.rec]}">${x.p!=null?pct(x.p,1):recLabel(x.rec)}</div><div class="d">${x.p!=null?`同期基准 ${pct(Rr.cal.base,1)} · ${x.lift.toFixed(2)}×${x.propChance!=null?` · 独家可能 ${pct(x.propChance,0)}`:''}`:x.rec==='Auction'||x.rec==='Done'?'不再给出概率':'校准样本不足，按排名分档'}</div></div>
      <div><div class="k">投资吸引力 · 价值（含价格）</div><div class="v" style="color:#6d28d9">${Math.round(r.attr)}</div><div class="d">财务 35% · 价值创造 25% · 杠杆 20% · 价格 20%</div></div>
    </div>
    ${t<NOW?`<div class="probnote"><span style="color:var(--acc2)">你在看 ${NOW-t} 个月前的视角，备忘录与所有数字只用当时可见的数据。</span></div>`:''}
@@ -1010,7 +1010,7 @@ function openDrawer(id,t=tm){
 
    ${r.state!=='done'?`<div class="sec" id="eqcase"><h3>股权投资回报情景 · 少数股权、不加杠杆</h3>${equityHtml(x)}</div>`:''}
 
-   <div class="sec"><h3>公司概况（截至游标）</h3>
+   <div class="sec"><h3>公司概况（截至所选时点）</h3>
      <div class="prof">
        <div>估计收入<b>${money(r.revenue)}</b></div><div>EBITDA${r.marginEst?'（估）':''}<b>${money(r.ebitda)}</b></div>
        <div>EBITDA 利润率<b>${pct(r.margin,1)}</b></div><div>员工数<b>${S.hc[t].toLocaleString()}</b></div>
@@ -1023,7 +1023,7 @@ function openDrawer(id,t=tm){
      <div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">
        <div style="flex:0 0 auto">${radarChart([{vals:FK.map(k=>r.fac[k]),color:'#0284c7'}],190)}</div>
        <div style="flex:1;min-width:250px">
-         <div class="hint" style="margin:0 0 4px">上市场概率的因子（最右列 = 相对中位数的贡献）</div>
+         <div class="hint" style="margin:0 0 4px">进入交易流程的概率所用因子（最右列 = 相对中位数的贡献）</div>
          ${FK.map(k=>fbar(k,w[k],x.contrib[k])).join('')}
          <div class="hint" style="margin:8px 0 4px">吸引力构成（另含价格 20%：行业倍数历史分位 ${Math.round(r.rich)}，价格分 ${Math.round(r.priceScore)}）</div>
          ${value.map(F=>fbar(F.key,E.ATTR_W[F.key],null)).join('')}
@@ -1053,7 +1053,7 @@ function openDrawer(id,t=tm){
        <div class="hint">Dijkstra，边代价 −ln(亲密度)。${path.viaBanker?'注意：路径经过投行：这类接触往往会把交易推向拍卖，优先考虑其他路径。':''}</div>`:'<div class="hint">图谱中暂无可达路径 —— 建议通过行业活动或运营合伙人冷启动。</div>'}
    </div>
 
-   <div class="sec"><h3>时间序列 · 截至游标${r.banker||r.deal?' <span class="faint" style="font-weight:400">· 橙点 = 进入交易</span>':''}</h3>
+   <div class="sec"><h3>时间序列 · 截至所选时点${r.banker||r.deal?' <span class="faint" style="font-weight:400">· 橙点 = 进入交易</span>':''}</h3>
      <div class="sp-grid">
        ${[['估计收入（$M）','rev','#3b82f6'],['员工数','hc','#059669'],['财务岗位招聘（个/月）','fin','#d97706'],['EBITDA 利润率','margin','#7c3aed']].map(([lb,k,col])=>{const a=S[k];const mk=(r.banker||r.deal)?Math.min(r.banker?r.banker.month:99,r.deal?r.deal.month:99):null;return `<div class="sp-card"><div class="t"><span>${lb}</span><span>${a?(k==='margin'?pct(a[t],1):a[t].toLocaleString()):''}</span></div>${sparkline(a,t,{color:col,mark:mk})}</div>`;}).join('')}
      </div>
@@ -1117,7 +1117,7 @@ const CMP_COLORS=["#0284c7","#7c3aed","#059669","#d97706"];
 function openCompare(){
   const Rr=R(),xs=[...compare].map(id=>Rr.byId.get(id)).filter(Boolean);if(xs.length<2)return;
   const rows=[
-    ['上市场概率',x=>x.p!=null?`<b style="color:${REC[x.rec]}">${pct(x.p,1)}</b> <span class="faint">×${x.lift.toFixed(1)}</span>`:recLabel(x.rec)],
+    ['进入交易流程的概率',x=>x.p!=null?`<b style="color:${REC[x.rec]}">${pct(x.p,1)}</b> <span class="faint">×${x.lift.toFixed(1)}</span>`:recLabel(x.rec)],
     ['投资吸引力',x=>`<b style="color:#6d28d9">${Math.round(x.r.attr)}</b>`],['建议',x=>recTag(x.rec)],
     ['行业',x=>esc(SZ[x.r.co.sector])],['股东',x=>esc(ownerPill(x.r))],['EBITDA',x=>money(x.r.ebitda)+(x.r.marginEst?'*':'')],['利润率',x=>pct(x.r.margin,1)],
     ['基准 IRR · MOIC',x=>{const o=lboOf(x);return `<span style="color:${irrColor(o.irr)}">${irrTxt(o.irr)}</span>`+(o.moic!=null?` · ${o.moic.toFixed(2)}×`:'');}],
@@ -1136,7 +1136,7 @@ function openCompare(){
         <tr class="cmpsep"><td class="cmpk">五因子（分位）</td>${xs.map((x,i)=>`<td style="color:${CMP_COLORS[i]}">●</td>`).join('')}</tr>
         ${FK.map(k=>`<tr><td class="cmpk">${FNAME[k].name}</td>${xs.map((x,i)=>{const v=Math.round(x.r.fac[k]),b=Math.round(best(k));return `<td style="color:${CMP_COLORS[i]};${v===b?'font-weight:700':''}">${v}${v===b?' ▲':''}</td>`;}).join('')}</tr>`).join('')}
       </tbody></table></div>
-    <h3 class="cmpsub">时间序列（截至游标）</h3>
+    <h3 class="cmpsub">时间序列（截至所选时点）</h3>
     <div class="cmpsignals">${[['估计收入','rev'],['员工数','hc'],['财务岗位招聘','fin'],['EBITDA 利润率','margin']].map(([t,k])=>`<div class="cmpsigcol"><div class="cmpsigt">${t}</div>
       ${xs.map((x,i)=>`<div class="cmpsigrow"><span style="color:${CMP_COLORS[i]};font-size:11px;width:110px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.r.co.name)}</span><div style="flex:1">${sparkline(x.r.co.series[k],tm,{w:150,h:30,color:CMP_COLORS[i]})}</div></div>`).join('')}</div>`).join('')}</div>
   </div>`;
@@ -1155,9 +1155,9 @@ function buildCommands(){
   const cmds=[];
   // 每个原页面一条命令：单页入口显示入口名，合并入口显示"入口 › 页内切换"，执行时打开对应入口并选中该切换
   NAV_GROUPS.forEach(g=>g.views.forEach(([v,l])=>cmds.push({icon:'页',label:'前往 · '+(g.views.length>1?g.label+' › '+l:g.label),hint:'视图',run:()=>goView(v)})));
-  cmds.push({icon:'时',label:'时光机 · 回到现在',hint:'操作',run:()=>{tm=NOW;render();}});
-  cmds.push({icon:'时',label:'时光机 · 回到 18 个月前',hint:'操作',run:()=>{tm=NOW-18;if(!VIEWS[view].tm)goView('companies');else render();}});
-  cmds.push({icon:'时',label:'时光机 · 从头回放',hint:'操作',run:()=>{if(!VIEWS[view].tm)goView('overview');tm=E.T_MIN;render();togglePlay();}});
+  cmds.push({icon:'时',label:'历史时点 · 回到现在',hint:'操作',run:()=>{tm=NOW;render();}});
+  cmds.push({icon:'时',label:'历史时点 · 回到 18 个月前',hint:'操作',run:()=>{tm=NOW-18;if(!VIEWS[view].tm)goView('companies');else render();}});
+  cmds.push({icon:'时',label:'历史时点 · 从最早月份按月回看',hint:'操作',run:()=>{if(!VIEWS[view].tm)goView('overview');tm=E.T_MIN;render();togglePlay();}});
   cmds.push({icon:'权',label:'权重 · 自适应（walk-forward 学习）',hint:'操作',run:()=>{weightMode='adaptive';persist();render();}});
   cmds.push({icon:'权',label:'权重 · 专家权重',hint:'操作',run:()=>{weightMode='expert';persist();render();}});
   cmds.push({icon:'重',label:'重置反馈与权重微调',hint:'操作',run:()=>{fbDelta={};sectorPref={};fbLog=[];statusMap={};persist();render();toast('已重置');}});
